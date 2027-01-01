@@ -69,6 +69,7 @@ bdi{white-space:nowrap}
 .swipe-hint{display:none;text-align:center;color:#5d606b;font-size:14px;margin:0 0 8px}
 @media (max-width:760px){.swipe-hint{display:block}}
 
+.facts bdi{white-space:normal}
 .nameplate{background:#17181c;color:#fff;border-radius:20px;padding:56px 28px;text-align:center}
 .nameplate p{margin:0;color:#c5c7d0}.nameplate .big{font:700 clamp(1.7rem,4vw,2.3rem)/1.25 Heebo,'Inter Tight',Inter,sans-serif;color:#fff;margin-bottom:8px}
 .nameplate .years{margin-top:20px;letter-spacing:.06em}

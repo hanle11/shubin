@@ -35,9 +35,44 @@ const family={
    ],
    "lines": [
     "(Mikhail)",
-    "1938 to 1997"
+    "1938 to 1997",
+    [
+     "+ Lidia Shubin",
+     "eng/lidia.html"
+    ],
+    [
+     "+ Lea Shubin",
+     "https://hanle11.github.io/pukshansky/eng/lea.html"
+    ]
    ],
    "kids": [
+    {
+     "id": "x",
+     "initials": [
+      "A"
+     ],
+     "names": [
+      [
+       "Alex Shubin",
+       ""
+      ]
+     ],
+     "lines": [],
+     "kids": [
+      {
+       "id": "x2",
+       "names": [
+        [
+         "2 children",
+         ""
+        ]
+       ],
+       "lines": [
+        "(kept private)"
+       ]
+      }
+     ]
+    },
     {
      "id": "h",
      "initials": [
@@ -49,7 +84,21 @@ const family={
        "https://hanle11.github.io/pukshansky/eng/hani.html"
       ]
      ],
-     "lines": []
+     "lines": [],
+     "kids": [
+      {
+       "id": "h2",
+       "names": [
+        [
+         "2 children",
+         ""
+        ]
+       ],
+       "lines": [
+        "(kept private)"
+       ]
+      }
+     ]
     }
    ]
   }
@@ -57,11 +106,11 @@ const family={
 };
 const LABEL={open:'Expand',close:'Collapse'};
 const F=44,W=128,S=140,ROOT=190,box=document.getElementById('treebox');
-const open=new Set(['zy','m']);
+const open=new Set(['zy','m','x','h']);
 const kidsOf=d=>open.has(d.id)?d.kids||[]:[];
 const ownWidth=d=>d===family?ROOT+16:S;
 const widthOf=d=>Math.max(ownWidth(d),kidsOf(d).reduce((s,k)=>s+widthOf(k),0));
-const heightOf=d=>F+(d.names.length+d.lines.length)*15+(d!==family&&d.kids?42:24);
+const heightOf=d=>(d.initials?F:0)+(d.names.length+d.lines.length)*15+(d!==family&&d.kids?42:24);
 const text=(x,y,t,size,weight,fill)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}">${t}</text>`;
 const link=(href,inner)=>href?`<a href="${href}">${inner}</a>`:inner;
 const button=(d,cx,y)=>{const t=open.has(d.id)?LABEL.close:LABEL.open;return `<g class="btn" role="button" tabindex="0" aria-expanded="${open.has(d.id)}" aria-label="${t}" data-key="${d.id}"><rect x="${cx-44}" y="${y}" width="88" height="20" rx="10" fill="#fff" stroke="#2546c7"/>${text(cx,y+14,t,11,600,'#2546c7')}</g>`;};
@@ -83,11 +132,11 @@ function render(){
  const width=widthOf(family)+32,height=bottom+16;
  let s=`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;margin:auto;max-width:none" text-anchor="middle"><path d="${lines.join('')}" fill="none" stroke="#c9cac4" stroke-width="1.5"/>`;
  for(const {d,x,y,w,h} of boxes){
-  const dark=d===family,cx=x+w/2,n=d.initials.length;
+  const dark=d===family,cx=x+w/2,n=(d.initials||[]).length,top=n?F:0;
   s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${dark?'#17181c':'#fff'}" stroke="${dark?'#17181c':'#e0e0da'}"/>`;
-  d.initials.forEach((t,i)=>{const px=cx+(i-(n-1)/2)*42;s+=link(d.names[i][1],`<circle cx="${px}" cy="${y+29}" r="19" fill="#e9ecf8"/>${text(px,y+34,t,14,600,'#2546c7')}`);});
-  d.names.forEach(([t,href],j)=>{s+=link(href,text(cx,y+22+F+j*15,t,12.5,600,dark?'#fff':'#2546c7'));});
-  d.lines.forEach((t,j)=>{s+=text(cx,y+22+F+(d.names.length+j)*15,t,11,400,dark?'#c5c7d0':'#5d606b');});
+  (d.initials||[]).forEach((t,i)=>{const px=cx+(i-(n-1)/2)*42;s+=link(d.names[i][1],`<circle cx="${px}" cy="${y+29}" r="19" fill="#e9ecf8"/>${text(px,y+34,t,14,600,'#2546c7')}`);});
+  d.names.forEach(([t,href],j)=>{s+=link(href,text(cx,y+22+top+j*15,t,12.5,600,dark?'#fff':href?'#2546c7':'#17181c'));});
+  d.lines.forEach((l,j)=>{const [t,href]=[].concat(l);s+=link(href,text(cx,y+22+top+(d.names.length+j)*15,t,11,400,href?'#2546c7':dark?'#c5c7d0':'#5d606b'));});
   if(!dark&&d.kids)s+=button(d,cx,y+h-28);
  }
  box.innerHTML=s+'</svg>';
