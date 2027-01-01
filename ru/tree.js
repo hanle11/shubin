@@ -104,105 +104,142 @@ const family={
   }
  ]
 };
-// A second branch: joined to Menachem Mendel by a dashed line, because the link is not confirmed.
+// A second branch: dashed lines mark every link that is only a maybe.
 const side={
- "id": "mn",
+ "id": "pb",
  "initials": [
-  "М"
+  "П",
+  "С"
  ],
  "names": [
   [
-   "Маня",
-   "manya.html"
+   "Пинхас Бейлинсон",
+   "pinchas-beilinson.html"
+  ],
+  [
+   "Сара Юдкина",
+   "sara-yudkina.html"
   ]
  ],
  "lines": [],
  "kids": [
   {
-   "id": "hm",
+   "id": "mn",
+   "maybe": true,
+   "initials": [
+    "М"
+   ],
+   "names": [
+    [
+     "Маня",
+     "manya.html"
+    ]
+   ],
+   "lines": [
+    "может быть, Мария"
+   ],
+   "kids": [
+    {
+     "id": "hm",
+     "initials": [
+      "Х"
+     ],
+     "names": [
+      [
+       "Хаим Толочинский",
+       "haim.html"
+      ]
+     ],
+     "lines": [
+      [
+       "+ Талия",
+       "talia-haims-wife.html"
+      ]
+     ]
+    },
+    {
+     "id": "ts",
+     "initials": [
+      "Т"
+     ],
+     "names": [
+      [
+       "Талия",
+       "talia-haims-sister.html"
+      ]
+     ],
+     "lines": [],
+     "kids": [
+      {
+       "id": "pn",
+       "initials": [
+        "П"
+       ],
+       "names": [
+        [
+         "Пинхас",
+         "pinchas.html"
+        ]
+       ],
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hb",
    "initials": [
     "Х"
    ],
    "names": [
     [
-     "Хаим",
-     "haim.html"
+     "Хаим Бейлинсон",
+     "haim-beilinson.html"
     ]
    ],
    "lines": [
-    [
-     "+ Талия",
-     "talia-haims-wife.html"
-    ]
-   ]
-  },
-  {
-   "id": "ts",
-   "initials": [
-    "Т"
-   ],
-   "names": [
-    [
-     "Талия",
-     "talia-haims-sister.html"
-    ]
-   ],
-   "lines": [],
-   "kids": [
-    {
-     "id": "pn",
-     "initials": [
-      "П"
-     ],
-     "names": [
-      [
-       "Пинхас",
-       "pinchas.html"
-      ]
-     ],
-     "lines": []
-    }
+    "⁦1925–1945⁩"
    ]
   }
  ]
 };
-const PROBABLY='вероятно, родня';
+const MAYBE_COUSINS='может быть, родня',MAYBE_FAMILY='может быть, семья Йенты';
+const isRoot=d=>d===family||d===side;
 const LABEL={open:'Раскрыть',close:'Свернуть'};
 const F=44,W=128,S=140,ROOT=190,box=document.getElementById('treebox');
-const open=new Set(['zy','m','x','h','mn','ts']);
+const open=new Set(['zy','m','x','h','pb','mn','ts']);
 const kidsOf=d=>open.has(d.id)?d.kids||[]:[];
-const ownWidth=d=>d===family?ROOT+16:S;
+const ownWidth=d=>isRoot(d)?ROOT+16:S;
 const widthOf=d=>Math.max(ownWidth(d),kidsOf(d).reduce((s,k)=>s+widthOf(k),0));
-const heightOf=d=>(d.initials?F:0)+(d.names.length+d.lines.length)*15+(d!==family&&d.kids?42:24);
+const heightOf=d=>(d.initials?F:0)+(d.names.length+d.lines.length)*15+(!isRoot(d)&&d.kids?42:24);
 const text=(x,y,t,size,weight,fill)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}">${t}</text>`;
 const link=(href,inner)=>href?`<a href="${href}">${inner}</a>`:inner;
 const button=(d,cx,y)=>{const t=open.has(d.id)?LABEL.close:LABEL.open;return `<g class="btn" role="button" tabindex="0" aria-expanded="${open.has(d.id)}" aria-label="${t}" data-key="${d.id}"><rect x="${cx-44}" y="${y}" width="88" height="20" rx="10" fill="#fff" stroke="#2546c7"/>${text(cx,y+14,t,11,600,'#2546c7')}</g>`;};
 let rootX=0;
 function render(){
- const boxes=[],lines=[];let bottom=0;
+ const boxes=[],lines=[],dashes=[];let bottom=0;
  function walk(d,left,y){
-  const w=d===family?ROOT:W,h=heightOf(d),cx=left+widthOf(d)/2,kids=kidsOf(d);
+  const w=isRoot(d)?ROOT:W,h=heightOf(d),cx=left+widthOf(d)/2,kids=kidsOf(d);
   boxes.push({d,x:cx-w/2,y,w,h});bottom=Math.max(bottom,y+h);
   if(kids.length){
    const next=y+h+36,mid=next-18;let at=left+(widthOf(d)-kids.reduce((s,k)=>s+widthOf(k),0))/2;
    const c=kids.map(k=>{const r=walk(k,at,next);at+=widthOf(k);return r;});
-   lines.push(`M${cx} ${y+h}V${mid}M${Math.min(cx,...c)} ${mid}H${Math.max(cx,...c)}`);
-   c.forEach(x=>lines.push(`M${x} ${mid}V${next}`));
+   c.forEach((x,i)=>(kids[i].maybe?dashes:lines).push(`M${cx} ${y+h}V${mid}H${x}V${next}`));
   }
   return cx;
  }
  rootX=walk(family,16,16);
- const m=boxes.find(b=>b.d.id==='m'),left=widthOf(family)+56;let extra='';
- if(m){
-  walk(side,left,m.y);
-  const s0=boxes.find(b=>b.d.id==='mn'),x1=m.x+m.w,y0=m.y+30;
-  extra=`<path d="M${x1} ${y0}H${s0.x}" fill="none" stroke="#8b8e99" stroke-width="1.5" stroke-dasharray="5 5"/>`+text((x1+s0.x)/2,y0-8,PROBABLY,11,400,'#5d606b');
- }
+ const left=widthOf(family)+56;let extra='';
+ walk(side,left,16);
+ const at=id=>boxes.find(b=>b.d.id===id),m=at('m');
+ const join=(p,q,label)=>{if(!p||!q)return;const x1=p.x+p.w,y0=p.y+30;dashes.push(`M${x1} ${y0}H${q.x}`);extra+=text((x1+q.x)/2,y0-8,label,11,400,'#5d606b');};
+ join(at('zy'),at('pb'),MAYBE_FAMILY);join(m,at('mn'),MAYBE_COUSINS);
  rootX=m?m.x+m.w/2:rootX;
  const width=left+widthOf(side)+16,height=bottom+16;
- let s=`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;margin:auto;max-width:none" text-anchor="middle"><path d="${lines.join('')}" fill="none" stroke="#c9cac4" stroke-width="1.5"/>`+extra;
+ let s=`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;margin:auto;max-width:none" text-anchor="middle"><path d="${lines.join('')}" fill="none" stroke="#c9cac4" stroke-width="1.5"/><path d="${dashes.join('')}" fill="none" stroke="#8b8e99" stroke-width="1.5" stroke-dasharray="5 5"/>`+extra;
  for(const {d,x,y,w,h} of boxes){
-  const dark=d===family,cx=x+w/2,n=(d.initials||[]).length,top=n?F:0;
+  const dark=isRoot(d),cx=x+w/2,n=(d.initials||[]).length,top=n?F:0;
   s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${dark?'#17181c':'#fff'}" stroke="${dark?'#17181c':'#e0e0da'}"/>`;
   (d.initials||[]).forEach((t,i)=>{const px=cx+(i-(n-1)/2)*42;s+=link(d.names[i][1],`<circle cx="${px}" cy="${y+29}" r="19" fill="#e9ecf8"/>${text(px,y+34,t,14,600,'#2546c7')}`);});
   d.names.forEach(([t,href],j)=>{s+=link(href,text(cx,y+22+top+j*15,t,12.5,600,dark?'#fff':href?'#2546c7':'#17181c'));});
