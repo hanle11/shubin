@@ -104,9 +104,72 @@ const family={
   }
  ]
 };
+// A second branch: joined to Menachem Mendel by a dashed line, because the link is not confirmed.
+const side={
+ "id": "mn",
+ "initials": [
+  "M"
+ ],
+ "names": [
+  [
+   "Manya",
+   "eng/manya.html"
+  ]
+ ],
+ "lines": [],
+ "kids": [
+  {
+   "id": "hm",
+   "initials": [
+    "H"
+   ],
+   "names": [
+    [
+     "Haim",
+     "eng/haim.html"
+    ]
+   ],
+   "lines": [
+    [
+     "+ Talia",
+     "eng/talia-haims-wife.html"
+    ]
+   ]
+  },
+  {
+   "id": "ts",
+   "initials": [
+    "T"
+   ],
+   "names": [
+    [
+     "Talia",
+     "eng/talia-haims-sister.html"
+    ]
+   ],
+   "lines": [],
+   "kids": [
+    {
+     "id": "pn",
+     "initials": [
+      "P"
+     ],
+     "names": [
+      [
+       "Pinchas",
+       "eng/pinchas.html"
+      ]
+     ],
+     "lines": []
+    }
+   ]
+  }
+ ]
+};
+const PROBABLY='probably cousins';
 const LABEL={open:'Expand',close:'Collapse'};
 const F=44,W=128,S=140,ROOT=190,box=document.getElementById('treebox');
-const open=new Set(['zy','m','x','h']);
+const open=new Set(['zy','m','x','h','mn','ts']);
 const kidsOf=d=>open.has(d.id)?d.kids||[]:[];
 const ownWidth=d=>d===family?ROOT+16:S;
 const widthOf=d=>Math.max(ownWidth(d),kidsOf(d).reduce((s,k)=>s+widthOf(k),0));
@@ -129,8 +192,15 @@ function render(){
   return cx;
  }
  rootX=walk(family,16,16);
- const width=widthOf(family)+32,height=bottom+16;
- let s=`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;margin:auto;max-width:none" text-anchor="middle"><path d="${lines.join('')}" fill="none" stroke="#c9cac4" stroke-width="1.5"/>`;
+ const m=boxes.find(b=>b.d.id==='m'),left=widthOf(family)+56;let extra='';
+ if(m){
+  walk(side,left,m.y);
+  const s0=boxes.find(b=>b.d.id==='mn'),x1=m.x+m.w,y0=m.y+30;
+  extra=`<path d="M${x1} ${y0}H${s0.x}" fill="none" stroke="#8b8e99" stroke-width="1.5" stroke-dasharray="5 5"/>`+text((x1+s0.x)/2,y0-8,PROBABLY,11,400,'#5d606b');
+ }
+ rootX=m?m.x+m.w/2:rootX;
+ const width=left+widthOf(side)+16,height=bottom+16;
+ let s=`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;margin:auto;max-width:none" text-anchor="middle"><path d="${lines.join('')}" fill="none" stroke="#c9cac4" stroke-width="1.5"/>`+extra;
  for(const {d,x,y,w,h} of boxes){
   const dark=d===family,cx=x+w/2,n=(d.initials||[]).length,top=n?F:0;
   s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${dark?'#17181c':'#fff'}" stroke="${dark?'#17181c':'#e0e0da'}"/>`;
